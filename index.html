@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Puritty · Área do hospital</title>
+<meta name="theme-color" content="#0f4c75">
+<link rel="icon" href="icones/favicon.png">
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; background:#f4f6f9; color:#1d2430; font-family:-apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { width:100%; max-width:420px; padding:28px 22px; text-align:center; }
+  img { width:200px; max-width:60%; margin-bottom:18px; }
+  h1 { font-size:21px; margin:0 0 8px; color:#0f4c75; } p { color:#4d5663; line-height:1.5; margin:8px 0; font-size:16px; }
+  .bt { display:block; margin:20px 0 0; padding:16px; border-radius:12px; font-size:17px; font-weight:600; text-decoration:none; background:#0f4c75; color:#fff; }
+  .bt:focus-visible { outline:3px solid #7db4dc; outline-offset:3px; } [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <img src="icones/logo.png" alt="Puritty">
+  <h1 id="titulo">Área do hospital</h1>
+  <p id="texto">Abrindo…</p>
+  <a class="bt" id="abrir" href="#" hidden>Abrir</a>
+  <noscript><p>Ative o JavaScript do navegador para abrir.</p></noscript>
+</main>
+<script>
+/* Entrada da área do hospital (30/12/2026). No Android, o app do Google Drive captura endereços script.google.com e dá erro de arquivo;
+   o link intent:// com package=com.android.chrome obriga a abrir no Chrome.
+   O código pessoal vem depois do # : essa parte não é enviada ao servidor desta página. Nada é guardado aqui. */
+var HOSPITAL = 'script.google.com/macros/s/AKfycbwPUDYPz763nSY4qzQA2IlwafJOu7HK4XXXme0nJ3Rfhs6VAXBa1-ziDE6g3nr88UFbbw/exec';
+function destino(hash, ua, aqui) {
+  var t = String(hash || '').replace(/^#/, ''), sem = /&semchrome$/.test(t);
+  t = t.replace(/&semchrome$/, '');
+  if (!/^[A-Za-z0-9]{20,80}$/.test(t)) return { erro: 'link' };
+  if (!/android/i.test(ua)) return { url: 'https://' + HOSPITAL + '?t=' + t };
+  if (sem) return { erro: 'chrome' };
+  return { url: 'intent://' + HOSPITAL + '?t=' + t + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(aqui + '#' + t + '&semchrome') + ';end' };
+}
+function iniciar() {
+  var d = destino(location.hash, navigator.userAgent, location.href.split('#')[0]), $ = function (i) { return document.getElementById(i); };
+  $('abrir').hidden = !d.url;
+  if (d.erro === 'link') { $('titulo').textContent = 'Link incompleto'; $('texto').textContent = 'Toque no link inteiro que a Puritty enviou no WhatsApp ou peça um novo.'; return; }
+  if (d.erro === 'chrome') { $('titulo').textContent = 'Falta o Chrome'; $('texto').textContent = 'Instale o Google Chrome neste celular e toque de novo no link que a Puritty enviou.'; return; }
+  $('texto').textContent = 'Se não abrir sozinho, toque no botão.';
+  $('abrir').href = d.url;
+  setTimeout(function () { location.href = d.url; }, 400);
+}
+window.addEventListener('hashchange', iniciar);
+iniciar();
+</script>
+</body>
+</html>
